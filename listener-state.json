@@ -9,7 +9,16 @@
       "KO1KEYZ": 180974
     }
   },
-  "candidate": null,
+  "candidate": {
+    "firstSeenAt": "2026-12-01T01:47:33.289Z",
+    "values": {
+      "JO1": 593200,
+      "INI": 304192,
+      "JIBLUE": 86274,
+      "新世界": 152276,
+      "KO1KEYZ": 180310
+    }
+  },
   "history": [
     {
       "postedAt": "2026-10-02T14:22:02.810Z",
