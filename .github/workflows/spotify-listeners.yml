@@ -2,8 +2,12 @@ name: Spotify Monthly Listener Watch
 
 on:
   schedule:
-    # Every 15 minutes, avoiding the top of the hour.
-    - cron: "7,22,37,52 * * * *"
+    # 21:07-01:37 JST every 30 minutes.
+    - cron: "7,37 12-16 * * *"
+    # 02:07-08:07 JST every hour.
+    - cron: "7 17-23 * * *"
+    # 09:07-15:07 JST every hour.
+    - cron: "7 0-6 * * *"
   workflow_dispatch:
     inputs:
       test_post:
