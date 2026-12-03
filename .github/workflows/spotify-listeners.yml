@@ -2,12 +2,8 @@ name: Spotify Monthly Listener Watch
 
 on:
   schedule:
-    # 21:07-01:37 JST every 30 minutes.
-    - cron: "7,37 12-16 * * *"
-    # 02:07-08:07 JST every hour.
-    - cron: "7 17-23 * * *"
-    # 09:07-15:07 JST every hour, with the final check at 15:07 JST.
-    - cron: "7 0-6 * * *"
+    # Every 15 minutes, avoiding the top of the hour.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       test_post:
@@ -199,19 +195,28 @@ jobs:
               return;
             }
 
-            const { hour } = tokyoParts();
-            const finalLateCheck = Number(hour) === 15;
-            const stable = state.candidate && sameValues(current, state.candidate.values);
-
-            if (!stable && !finalLateCheck) {
-              state.candidate = {
+            console.log('New values detected at', new Date().toISOString(), JSON.stringify(current));
+            // Confirm in this run rather than waiting for another scheduled job.
+            await new Promise(resolve => setTimeout(resolve, 60000));
+            const confirmBrowser = await chromium.launch({ headless: true });
+            const confirmed = {};
+            try {
+              for (const artist of artists) {
+                confirmed[artist.key] = await fetchListenerCount(confirmBrowser, artist);
+              }
+            } finally {
+              await confirmBrowser.close();
+            }
+            if (!sameValues(current, confirmed)) {
+              state.candidate = sameValues(confirmed, previous) ? null : {
                 firstSeenAt: new Date().toISOString(),
-                values: current,
+                values: confirmed,
               };
               fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
-              console.log('New values detected; waiting for the next check to confirm them.');
+              console.log('Values changed during confirmation; deferring to next check.');
               return;
             }
+            console.log('Values confirmed at', new Date().toISOString());
 
             const message = discordMessage(current, previous);
             await sendDiscord(message);
@@ -227,7 +232,7 @@ jobs:
             };
             state.candidate = null;
             fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
-            console.log('New Spotify values posted to Discord.');
+            console.log('New Spotify values posted to Discord at', new Date().toISOString());
           })().catch(error => {
             console.error(error);
             process.exitCode = 1;
