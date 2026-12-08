@@ -2,12 +2,16 @@ name: Spotify Monthly Listener Watch
 
 on:
   schedule:
-    # 21:07-01:37 JST every 30 minutes.
-    - cron: "7,37 12-16 * * *"
-    # 02:07-08:07 JST every hour.
-    - cron: "7 17-23 * * *"
-    # 09:07-15:07 JST every hour.
-    - cron: "7 0-6 * * *"
+    # 03:07-03:47 JST every 20 minutes.
+    - cron: "7,27,47 18 * * *"
+    # 04:07-06:52 JST every 15 minutes.
+    - cron: "7,22,37,52 19-21 * * *"
+    # 07:07-09:37 JST every 30 minutes.
+    - cron: "7,37 22-23,0 * * *"
+    # 10:07 JST final morning check.
+    - cron: "7 1 * * *"
+    # 23:07 JST fallback.
+    - cron: "7 14 * * *"
   workflow_dispatch:
     inputs:
       test_post:
@@ -182,6 +186,7 @@ jobs:
               await browser.close();
             }
 
+            console.log('Spotify values fetched at', new Date().toISOString(), JSON.stringify(current));
             const previous = state.published.values;
 
             if (process.env.TEST_POST === 'true') {
